@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #212121;
+      --bg-sidebar: #171717;
+      --bg-input: #2b2b2b;
+      --bg-hover: #2a2a2a;
+      --bg-active: #303030;
+      --border-subtle: #333333;
+      --text-primary: #ececec;
+      --text-secondary: #9b9b9b;
+      --text-muted: #737373;
+      --accent-claude: #d97757;
+      --accent-blue: #4f86f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Barra lateral (Sidebar) */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid #262626;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .sidebar-header {
+      padding: 16px 16px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+
+    .sidebar-icon-btn {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .nav-section {
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background-color: var(--bg-active);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .upgrade-tag {
+      font-size: 11px;
+      color: var(--accent-blue);
+    }
+
+    .chats-header {
+      padding: 18px 16px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .chats-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .chats-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .chats-list::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 4px;
+    }
+
+    .chat-history-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: #b4b4b4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .chat-history-item:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: #555;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid #242424;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .avatar-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: #3a3f5c;
+      color: #c5cef7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .plan-sub {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Área Principal */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      height: 100vh;
+    }
+
+    .top-bar {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .plan-badge {
+      background-color: #181818;
+      border: 1px solid #2b2b2b;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .plan-badge a {
+      color: var(--accent-blue);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .top-right-icon {
+      position: absolute;
+      right: 20px;
+      top: 16px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    /* Vista Inicial (Hero) */
+    .hero-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px 80px;
+      transition: opacity 0.2s ease;
+    }
+
+    .hero-greeting {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .claude-sparkle {
+      width: 34px;
+      height: 34px;
+      color: var(--accent-claude);
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 36px;
+      font-weight: 400;
+      color: #e6e4df;
+      letter-spacing: -0.01em;
+    }
+
+    /* Área de Mensagens do Chat */
+    .chat-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px 160px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .chat-scroll-area.active {
+      display: flex;
+    }
+
+    .messages-wrapper {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background-color: #2f2f2f;
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: 16px;
+      max-width: 80%;
+      font-size: 15px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .msg-assistant {
+      align-self: flex-start;
+      display: flex;
+      gap: 14px;
+      width: 100%;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: #ececec;
+    }
+
+    .msg-assistant-icon {
+      width: 24px;
+      height: 24px;
+      color: var(--accent-claude);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .msg-assistant-body {
+      flex: 1;
+      white-space: pre-wrap;
+    }
+
+    .msg-assistant-images {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .msg-assistant-image {
+      display: block;
+      width: 100%;
+      max-height: 360px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      object-fit: cover;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .msg-assistant-image.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .image-placeholder-card {
+      border: 1px dashed #3f3e3b;
+      background-color: #1b1a19;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .image-placeholder-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .image-placeholder-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-claude);
+      background-color: rgba(217, 119, 87, 0.12);
+      border: 1px solid rgba(217, 119, 87, 0.3);
+      border-radius: 6px;
+      padding: 2px 7px;
+      margin-bottom: 6px;
+    }
+
+    .msg-assistant-footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .msg-assistant-footer .rita-patience {
+      color: #8f8d85;
+      margin-top: 2px;
+    }
+
+    .thinking-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-style: italic;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent-claude);
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Caixa de Prompt */
+    .input-outer {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .input-outer.docked {
+      position: fixed;
+      bottom: 24px;
+      left: calc(50% + 130px);
+      transform: translateX(-50%);
+      padding: 0 24px;
+      z-index: 10;
+    }
+
+    .prompt-box {
+      background-color: var(--bg-input);
+      border: 1px solid #3a3a3a;
+      border-radius: 16px;
+      padding: 14px 16px 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.15s;
+    }
+
+    .prompt-box:focus-within {
+      border-color: #4e4e4e;
+    }
+
+    .prompt-textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      resize: none;
+      min-height: 28px;
+      max-height: 180px;
+    }
+
+    .prompt-textarea::placeholder {
+      color: #828282;
+    }
+
+    .prompt-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .tool-btn:hover {
+      background-color: #363636;
+      color: var(--text-primary);
+    }
+
+    .tool-btn.active-pill {
+      background-color: #3a3a3a;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .model-selector {
+      font-size: 12.5px;
+      color: #b5b5b5;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .model-selector span {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background-color: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .send-btn.ready {
+      background-color: var(--accent-claude);
+      color: #fff;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .input-outer.docked { left: 50%; }
+      .hero-title { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra lateral -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-icon-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+      </div>
+      <span>Claude</span>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-item active" id="newChatBtn">
+        <div class="nav-item-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New</span>
+        </div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-item-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <span>Search</span>
+        </div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-item-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Projects</span>
+        </div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-item-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Artifacts</span>
+        </div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-item-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>Code</span>
+        </div>
+        <span class="upgrade-tag">Upgrade</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-item-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M2 12h6m8 0h6"></path>
+          </svg>
+          <span>Plugins</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chats-header">
+      <span>Chats and tasks ⌄</span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="4" y1="6" x2="20" y2="6"></line>
+        <line x1="7" y1="12" x2="17" y2="12"></line>
+        <line x1="10" y1="18" x2="14" y2="18"></line>
+      </svg>
+    </div>
+
+    <div class="chats-list" id="chatsList"></div>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="avatar-circle" id="avatarInitial">G</div>
+        <span id="sidebarUserName">Guest</span>
+        <span class="plan-sub">· Free ⌄</span>
+      </div>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8">
+        <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </div>
+  </aside>
+
+  <!-- Área de trabalho principal -->
+  <main class="main">
+    <div class="top-bar">
+      <div class="plan-badge">
+        <span>Free plan</span>
+        <span>·</span>
+        <a>Upgrade</a>
+      </div>
+      <div class="top-right-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Vista Inicial (Hero) -->
+    <div class="hero-container" id="heroContainer">
+      <div class="hero-greeting">
+        <svg class="claude-sparkle" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 1L13.8 8.8L21.2 5.2L15.6 11.2L23 13.5L15.3 14.8L19.5 21.5L12.8 16.5L11.2 23.5L9.8 16.2L3.2 20.5L8.2 14.2L1 12.2L8.6 10.6L4.5 4.2L11 8.8L12 1Z"/>
+        </svg>
+        <h1 class="hero-title" id="heroTitle">Boa tarde</h1>
+      </div>
+
+      <div class="input-outer" id="inputOuter">
+        <div class="prompt-box">
+          <textarea
+            id="promptInput"
+            class="prompt-textarea"
+            rows="1"
+            placeholder="Como posso ajudar-te hoje?"
+          ></textarea>
+          <div class="prompt-toolbar">
+            <div class="toolbar-left">
+              <button class="tool-btn" type="button" title="Attach">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+              <button class="tool-btn active-pill" type="button">Chat</button>
+              <button class="tool-btn" type="button">Cowork</button>
+            </div>
+            <div class="toolbar-right">
+              <div class="model-selector">
+                Sonnet 5.5 <span>Medium</span>
+              </div>
+              <button class="tool-btn" type="button" title="Voice">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                </svg>
+              </button>
+              <button class="send-btn" id="sendBtn" type="button" title="Send">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área de Mensagens Ativa -->
+    <div class="chat-scroll-area" id="chatScrollArea">
+      <div class="messages-wrapper" id="messagesWrapper"></div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO PACHECO.AI (EDITA AQUI ANTES DE PUBLICAR)
+    // =========================================================================
+
+    // 1. Valores preenchidos a partir das respostas ao guião
+    const PENDING_VALUES = {
+      jantarParisPaus: "500€",           // Resposta 5: jantar em Paris (Expensify)
+      ironmansCount: "8",                // Respostas 17, 28 e 30: 8 Ironmans
+      soMaisUmCount: "11",               // Respostas 26 e 28: "só mais um" desde 2019
+      filhoMaisVelho: "Alice",           // Respostas 18 e 19: filha mais velha
+      filhoMaisNovo: "Gaspar"            // Respostas 18 e 19: filho mais novo
+    };
+
+    // 2. Mostrar linha extra "Paciência da Rita" no rodapé das respostas 1 a 30
+    const SHOW_RITA_PATIENCE_FOOTER = true;
+
+    // 3. Mapeamento sequencial das imagens (A -> image_1.jpeg até K -> image_11.jpeg)
+    const IMAGE_MAP = {
+      A: { src: "image_1.jpeg", scene: "Calendário \"Semana tipo\": fartlek, fartlek, recuperar, correr às 6h, noite de copos, descanso aprovado pela Rita" },
+      B: { src: "image_2.jpeg", scene: "De fato, a sair de um museu em Paris com um quadro famoso debaixo do braço e latas de cerveja nos bolsos" },
+      C: { src: "image_3.jpeg", scene: "Sozinho numa mesa para um, no topo de Paris, com um recibo gigante até ao chão" },
+      D: { src: "image_4.jpeg", scene: "Rato sobre o botão \"Detach all\", com os componentes a fugir de pernas" },
+      E: { src: "image_5.jpeg", scene: "A apresentar slides sobre triatlo ao jantar a um sueco de cadeira de rodas" },
+      F: { src: "image_6.jpeg", scene: "Meta do triatlo, medalha, uma cerveja em cada mão, Rita com mesa e caixa de cerveja, filhos com cartaz \"PAPÁ IRONMAN\"" },
+      G: { src: "image_7.jpeg", scene: "A meio do fato de neopreno, preso, com a Rita e os filhos a puxar as mangas" },
+      H: { src: "image_8.jpeg", scene: "Treino de família no parque: cronómetro e prancheta, miúdos a pedir gelado" },
+      I: { src: "image_9.jpeg", scene: "De saia, a dançar em cima de uma mesa num pub irlandês" },
+      J: { src: "image_10.jpeg", scene: "Maratona só de ténis, dorsal e óculos, com barra de censura" },
+      K: { src: "image_11.jpeg", scene: "Bolo com velas \"40\", cerveja na mão, Rita e os dois filhos a cantar os parabéns, medalha de finisher ao pescoço" }
+    };
+
+    // 4. Nome inicial na barra lateral (atualiza para "João Pacheco" após a resposta 1)
+    const INITIAL_SIDEBAR_NAME = "Guest";
+
+    // Histórico falso da barra lateral
+    const SIDEBAR_CHATS = [
+      "Resumo do perfil pessoal",
+      "Louvre — rascunho de rotas",
+      "Sintomas de crise dos 40",
+      "Fartlek 10 km a 4m30 — notas",
+      "Nutrição pré-prova (hidratos líquidos)",
+      "Detach all — incidente design system",
+      "Karaoke Nova Iorque — setlist",
+      "Ideias de 'só mais um'"
+    ];
+
+    // =========================================================================
+    // GUIÃO COMPLETO: 30 RESPOSTAS SEQUENCIAIS + 4 EXTRAS PÓS-30
+    // =========================================================================
+
+    function buildScriptResponses() {
+      const v = PENDING_VALUES;
+
+      return [
+        // 1
+        {
+          text: "Espera lá, tu és o João Pacheco? O sr. quarentão?\n\nPerfil carregado: 14 pastas. Uma chama-se \"Louvre\". Posso ajudar com o teu pedido, mas confirma primeiro que não estás a tentar roubar nada."
+        },
+        // 2
+        {
+          text: "Com certeza! A melhor forma de tratar disso é um fartlek de 10 km a 4m30. Ao km 7 o assunto fica mais claro. Se persistir, repete às 6h da manhã, de preferência depois de uma noite de copos. Eficácia comprovada (n=1)."
+        },
+        // 3
+        {
+          text: "Isso dá muito trabalho. Toma lá uma imagem do teu último triatlo.\n\n(2 segundos depois) Correção: afinal consigo. Aqui está o teu calendário.",
+          images: ["A"]
+        },
+        // 4
+        {
+          text: "A processar... Erro: memória cheia. Causa: ficheiro mona_lisa_final_v2.\n\nNota do sistema: o histórico também inclui \"roubar as cervejas aos miúdos\".\nRecomendação: não repetir nenhum dos dois.",
+          images: ["B"]
+        },
+        // 5
+        {
+          text: `Despesa registada automaticamente.\nDescrição: jantar sozinho em restaurante no topo de Paris\nValor: ${v.jantarParisPaus}\nCategoria: Trabalho\nJustificação: networking com a vista\nSugestão: na próxima ida a Paris, churrascaria tuga. Já era o que querias.`,
+          images: ["C"]
+        },
+        // 6
+        {
+          text: "Componente criado e ligado ao design system.\nLigação removida. Motivo: histórico do utilizador.\n[ Detach ( Detach ) ( Detach all ]\nFonte: João Leitão (\"o gajo que menos respeitava os componentes\").",
+          images: ["D"]
+        },
+        // 7
+        {
+          text: "A fazer uma pachecada no GitHub...\n47 ficheiros alterados. testes. Commit: final_v3_agora_a_sério.\nRevisão de código pedida a: ninguém."
+        },
+        // 8
+        {
+          text: "Recomendo um aparelho de massagem para os músculos. Aviso: parece um vibrador e já causou uma paragem na segurança do aeroporto (acompanhante: Moleiro).\nSegundo relatos, o segurança deu-te o número e cheirava a cerveja. Da última vez, o Moleiro levou-te de maca."
+        },
+        // 9
+        {
+          text: "Histórico encontrado: pitch de 1 h, ao jantar, a convencer um sueco a fazer triatlo. Taxa de conversão: 0%. O sueco estava numa cadeira de rodas.\nRecomendação: olhar para o público antes de abrir os slides.",
+          images: ["E"]
+        },
+        // 10
+        {
+          text: "Incidente na Suécia n.º 2 detetado. O n.º 1 foi o sueco. O n.º 2 foi o comboio que perdeste. É a única história confirmada pelo Moleiro (confiança: 100%; todas as outras: 50%).\nAutoridades suecas notificadas."
+        },
+        // 11
+        {
+          text: "Regras de consumo do utilizador (confidencial):\n• Cerveja: autorizado\n• Vinho: corre mal\n• Gin: corre mal\n• Shots: corre muito mal\n• Qualquer outra coisa: corre sempre mal\n\nTaxa de sucesso da política: 100%. Exceção: o Braka."
+        },
+        // 12
+        {
+          text: "Plano de nutrição pré-prova (evidência: n=1):\nNoite antes: massa + 4 cervejas (hidratos líquidos).\nManhã da prova: 1 cerveja \"para o nervoso\".\nDurante: gel, gel, gel.\nMeta: ver resposta seguinte.\nNutricionista consultado: ninguém."
+        },
+        // 13
+        {
+          text: "Prova concluída. Ações na meta, por ordem: cerveja, cerveja, abraçar a Rita (ordem não confirmada).\nRecuperação: 6 cervejas. Têm eletrólitos, alegadamente.",
+          images: ["F"]
+        },
+        // 14
+        {
+          text: "Dia seguinte à prova: descer escadas de costas (3 dias). Sentar-se: evento planeado com 4 min de antecedência. Levantar-se: evento de equipa (2 filhos + Rita).\nA Rita grava tudo para o álbum de família."
+        },
+        // 15
+        {
+          text: "Pedido de compra: bicicleta nova.\nJustificação ao agregado familiar: \"É um investimento.\" Resposta da Rita: \"Tudo bem.\" Com ponto final.\nNível de alerta: baixo. A paciência dela é maior do que a tua conta bancária."
+        },
+        // 16
+        {
+          text: "Fato de neopreno. Vestir: 12 min. Despir: 40 min, 2 filhos e a Rita.\nDica da casa: pedir ajuda antes de ficar preso, não depois.",
+          images: ["G"]
+        },
+        // 17
+        {
+          text: `Ficha técnica da Rita Vaz Pacheco: esperou na meta de ${v.ironmansCount} Ironmans. No primeiro, levou uma cerveja. No segundo, uma caixa. No terceiro, uma mesa e duas cadeiras.\nPaciência: nível lendário. Equivalente a 3,8 km de natação, 180 km de bicicleta e 42 km de conversa sobre triatlo.`
+        },
+        // 18
+        {
+          text: `Dois filhos detetados. Primeiras palavras da ${v.filhoMaisVelho}: "papá", "mamã", "fartlek" — e aprendeu rapidamente a dizer "Fod#€". O ${v.filhoMaisNovo} perguntou se um Ironman é um super-herói.\nResposta do Pacheco: "Sim, mas sem capa e com mais gel."`
+        },
+        // 19
+        {
+          text: `Treino de família iniciado: a ${v.filhoMaisVelho} de bicicleta, o ${v.filhoMaisNovo} a nadar com braçadeiras. Pacheco: cronómetro e dicas de transições.\nFeedback dos miúdos: "Papá, só queríamos um gelado."\nGelado aprovado, mas só depois do alongamento.`,
+          images: ["H"]
+        },
+        // 20
+        {
+          text: "Conflito de agenda: reunião de pais às 18h vs. treino de rodagem às 18h.\nResolução: foi a Rita. Como sempre. Compensação do Pacheco: uma medalha de participação (a dele)."
+        },
+        // 21
+        {
+          text: "Destino escolhido pela Rita: praia, sombra, zero provas. Destino escolhido pelo Pacheco: praia, sem sombra, com prova.\nDecisão final: praia com prova. Comentário da Rita: \"Pelo menos tem mar.\" Resultado: 3 pessoas na areia, 1 a nadar até à boia."
+        },
+        // 22
+        {
+          text: "Aniversário de casamento: jantar romântico. O Pacheco chegou 40 min atrasado, de lycra, a perguntar se havia buffet de hidratos.\nA Rita pediu vinho. Ele pediu uma cerveja, porque o resto \"corre mal\".\nA Rita ficou. Isso é amor."
+        },
+        // 23
+        {
+          text: "Última mensagem da Rita: \"Já vens para casa?\"\nResposta do Pacheco: \"Só mais 10 km.\" Tempo decorrido: 3 h 12 min (incluindo cervejas). Paciência da Rita: 90%, mínimo histórico.\nPrevisão: recupera quando ele entrar em casa com uma medalha."
+        },
+        // 24
+        {
+          text: "Sincronização Garmin concluída. Sono: 4 h 12. Corrida: 22 km. Cervejas: não registado (mas deduzido).\nRegra do Strava: se não está no Strava, não aconteceu. Exceção: o Braka."
+        },
+        // 25
+        {
+          text: "Lista de compras gerada: geles ×30 barras ×20 cerveja ×24 leite para os miúdos ×1.\nPrioridade: cerveja.\nO leite foi adicionado pela Rita."
+        },
+        // 26
+        {
+          text: `Contador "só mais um" desde 2019: ${v.soMaisUmCount}. Todos aprovados pela Rita, por paciência infinita.\nPróximo "só mais um": previsto para logo a seguir a este pedido.`
+        },
+        // 27
+        {
+          text: "A cantar no karaoke de Nova lorque: \"Põe a cerveja no cogelador\", do Toy. Público internacional. Não houve sobreviventes.\nAvaliação: 10/10 em coragem, 0/10 em decisões."
+        },
+        // 28
+        {
+          text: `Pacheco Wrapped\n1. Dançar de saia em cima da mesa do Irish\n2. A vez que comemos a goma\n3. Saquinho no Uber\n4. A porrada no Braka\n5. Correr às 6h depois de uma noite de copos, antes de ir dormir\n6. Cerveja antes e depois das provas, nada para além disso\n7. ${v.ironmansCount} Ironmans\n8. "Só mais um" × ${v.soMaisUmCount}\nCorrida do ano: maratona. Traje: nenhum.`,
+          images: ["I", "J"]
+        },
+        // 29
+        {
+          text: "Limite de utilização atingido.\nSubscreve o Pacheco.ai Pro: inclui histórias piores (acesso: Rita Vaz Pacheco).\nMetade destas histórias são mentira. Ele é um gajo impecável. (Fonte: João Leitão)"
+        },
+        // 30
+        {
+          text: `A processar o teu pedido...\nErro: a Rita Vaz Pacheco autorizou um acesso extra. Última resposta desbloqueada.\n\nParabéns pelos 40 anos, João!\n40 anos, ${v.ironmansCount} Ironmans, 2 filhos e uma mulher com paciência de nível lendário.\nPrevisão para os próximos 40: mais fartleks, mais cervejas, mais provas e a Rita à espera na meta, com a mesa e as duas cadeiras.\nCerveja: autorizada. Todo o resto: continua a correr mal.\n"Só mais um?" Sim. Mais 40.\n\nDos teus amigos.`,
+          images: ["K"],
+          isFinalBirthday: true
+        }
+      ];
+    }
+
+    const EXTRA_POST_30_RESPONSES = [
+      "Já disse: parabéns. Agora vai ter com a Rita.",
+      "Pedido aprovado pela Rita Vaz Pacheco: 'Eu conheço histórias piores dele.'",
+      "Erro: memória cheia (Louvre).",
+      "Só mais um? Não. Mas parabéns outra vez."
+    ];
+
+    function getRitaPatienceForStep(stepNumber) {
+      if (stepNumber >= 1 && stepNumber <= 14) return "100%";
+      if (stepNumber >= 15 && stepNumber <= 18) return "99%";
+      if (stepNumber === 19) return "97%";
+      if (stepNumber === 20) return "94%";
+      if (stepNumber >= 21 && stepNumber <= 22) return "96%";
+      if (stepNumber === 23) return "90%";
+      if (stepNumber >= 24 && stepNumber <= 30) return "100%";
+      return null;
+    }
+
+    function buildFooterHtml(stepNumber, isFinalBirthday) {
+      const baseFooter = isFinalBirthday
+        ? "O Pacheco.ai pode cometer erros. Esta resposta não."
+        : "O Pacheco.ai pode cometer erros. Por exemplo, no Louvre.";
+
+      const patience = SHOW_RITA_PATIENCE_FOOTER ? getRitaPatienceForStep(stepNumber) : null;
+      const patienceLine = patience
+        ? `<div class="rita-patience">Paciência da Rita: ${patience}</div>`
+        : "";
+
+      return `
+        <div class="msg-assistant-footer">
+          <div>${baseFooter}</div>
+          ${patienceLine}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // LÓGICA DA APLICAÇÃO
+    // =========================================================================
+
+    function initApp() {
+      const SCRIPT_RESPONSES = buildScriptResponses();
+      let responseIndex = 0;
+      let isGenerating = false;
+
+      const heroContainer = document.getElementById("heroContainer");
+      const chatScrollArea = document.getElementById("chatScrollArea");
+      const messagesWrapper = document.getElementById("messagesWrapper");
+      const inputOuter = document.getElementById("inputOuter");
+      const promptInput = document.getElementById("promptInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const newChatBtn = document.getElementById("newChatBtn");
+      const chatsList = document.getElementById("chatsList");
+      const sidebarUserNameEl = document.getElementById("sidebarUserName");
+      const avatarInitialEl = document.getElementById("avatarInitial");
+
+      if (!promptInput || !sendBtn || !messagesWrapper || !chatScrollArea || !heroContainer || !inputOuter) {
+        return;
+      }
+
+      function updateSidebarUser(name) {
+        if (sidebarUserNameEl) {
+          sidebarUserNameEl.textContent = name;
+        }
+        if (avatarInitialEl) {
+          avatarInitialEl.textContent = name.charAt(0).toUpperCase();
+        }
+      }
+
+      updateSidebarUser(INITIAL_SIDEBAR_NAME);
+
+      SIDEBAR_CHATS.forEach(title => {
+        const div = document.createElement("div");
+        div.className = "chat-history-item";
+        div.innerHTML = `<span class="dot"></span><span>${title}</span>`;
+        if (chatsList) {
+          chatsList.appendChild(div);
+        }
+      });
+
+      promptInput.addEventListener("input", () => {
+        promptInput.style.height = "auto";
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 180) + "px";
+        if (promptInput.value.trim().length > 0) {
+          sendBtn.classList.add("ready");
+        } else {
+          sendBtn.classList.remove("ready");
+        }
+      });
+
+      promptInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+
+      sendBtn.addEventListener("click", handleSend);
+
+      if (newChatBtn) {
+        newChatBtn.addEventListener("click", () => {
+          if (isGenerating) return;
+          responseIndex = 0;
+          updateSidebarUser(INITIAL_SIDEBAR_NAME);
+          messagesWrapper.innerHTML = "";
+          chatScrollArea.classList.remove("active");
+          heroContainer.style.display = "flex";
+          inputOuter.classList.remove("docked");
+          heroContainer.appendChild(inputOuter);
+          promptInput.value = "";
+          promptInput.style.height = "auto";
+          sendBtn.classList.remove("ready");
+        });
+      }
+
+      function switchToChatMode() {
+        if (!chatScrollArea.classList.contains("active")) {
+          heroContainer.style.display = "none";
+          chatScrollArea.classList.add("active");
+          inputOuter.classList.add("docked");
+          const mainEl = document.querySelector(".main");
+          if (mainEl) {
+            mainEl.appendChild(inputOuter);
+          }
+        }
+      }
+
+      function scrollToBottom() {
+        chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+      }
+
+      function getResponsePayloadForTurn(turnIndex) {
+        if (turnIndex < SCRIPT_RESPONSES.length) {
+          return {
+            ...SCRIPT_RESPONSES[turnIndex],
+            stepNumber: turnIndex + 1,
+            isFinalBirthday: Boolean(SCRIPT_RESPONSES[turnIndex].isFinalBirthday)
+          };
+        }
+
+        const extraIdx = (turnIndex - SCRIPT_RESPONSES.length) % EXTRA_POST_30_RESPONSES.length;
+        return {
+          text: EXTRA_POST_30_RESPONSES[extraIdx],
+          images: [],
+          stepNumber: SCRIPT_RESPONSES.length + extraIdx + 1,
+          isFinalBirthday: false
+        };
+      }
+
+      function renderImagesIntoContainer(imageCodes, targetContainer) {
+        if (!imageCodes || imageCodes.length === 0) return;
+
+        const grid = document.createElement("div");
+        grid.className = "msg-assistant-images";
+
+        imageCodes.forEach((code, idx) => {
+          const meta = IMAGE_MAP[code] || { src: `image_${idx + 1}.jpeg`, scene: `Imagem ${code}` };
+          const img = document.createElement("img");
+          img.src = meta.src;
+          img.alt = `Imagem ${code}`;
+          img.className = "msg-assistant-image";
+
+          img.onload = () => {
+            requestAnimationFrame(() => img.classList.add("visible"));
+            scrollToBottom();
+          };
+
+          img.onerror = () => {
+            const card = document.createElement("div");
+            card.className = "image-placeholder-card";
+            card.innerHTML = `
+              <span class="image-placeholder-badge">[Imagem ${code}]</span>
+              <div>${meta.scene}</div>
+            `;
+            img.replaceWith(card);
+            requestAnimationFrame(() => card.classList.add("visible"));
+            scrollToBottom();
+          };
+
+          grid.appendChild(img);
+        });
+
+        targetContainer.appendChild(grid);
+      }
+
+      function handleSend() {
+        const userText = promptInput.value.trim();
+        if (!userText || isGenerating) return;
+
+        isGenerating = true;
+        switchToChatMode();
+
+        const userBubble = document.createElement("div");
+        userBubble.className = "msg-user";
+        userBubble.textContent = userText;
+        messagesWrapper.appendChild(userBubble);
+
+        promptInput.value = "";
+        promptInput.style.height = "auto";
+        sendBtn.classList.remove("ready");
+        scrollToBottom();
+
+        const currentTurn = responseIndex;
+        const payload = getResponsePayloadForTurn(currentTurn);
+        responseIndex++;
+
+        if (currentTurn === 0) {
+          updateSidebarUser("João Pacheco");
+        }
+
+        const assistantRow = document.createElement("div");
+        assistantRow.className = "msg-assistant";
+        assistantRow.innerHTML = `
+          <svg class="msg-assistant-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L13.8 8.8L21.2 5.2L15.6 11.2L23 13.5L15.3 14.8L19.5 21.5L12.8 16.5L11.2 23.5L9.8 16.2L3.2 20.5L8.2 14.2L1 12.2L8.6 10.6L4.5 4.2L11 8.8L12 1Z"/>
+          </svg>
+          <div class="msg-assistant-body">
+            <span class="thinking-indicator"><span class="pulse-dot"></span>A pensar...</span>
+          </div>
+        `;
+        messagesWrapper.appendChild(assistantRow);
+        scrollToBottom();
+
+        const bodyEl = assistantRow.querySelector(".msg-assistant-body");
+
+        setTimeout(() => {
+          bodyEl.innerHTML = "";
+          const textNode = document.createElement("div");
+          textNode.style.whiteSpace = "pre-wrap";
+          bodyEl.appendChild(textNode);
+
+          let charIdx = 0;
+          const fullText = payload.text || "";
+
+          const typeInterval = setInterval(() => {
+            textNode.textContent += fullText.charAt(charIdx);
+            charIdx++;
+            scrollToBottom();
+
+            if (charIdx >= fullText.length) {
+              clearInterval(typeInterval);
+
+              renderImagesIntoContainer(payload.images, bodyEl);
+
+              const footerWrapper = document.createElement("div");
+              footerWrapper.innerHTML = buildFooterHtml(payload.stepNumber, payload.isFinalBirthday);
+              bodyEl.appendChild(footerWrapper.firstElementChild);
+
+              scrollToBottom();
+              isGenerating = false;
+              promptInput.focus();
+            }
+          }, 18);
+        }, 1200);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

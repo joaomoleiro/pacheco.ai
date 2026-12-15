@@ -342,10 +342,9 @@
     .msg-assistant-image {
       display: block;
       width: 100%;
-      max-height: 360px;
+      height: auto;
       border-radius: 12px;
       border: 1px solid var(--border-subtle);
-      object-fit: cover;
       opacity: 0;
       transform: translateY(6px);
       transition: opacity 0.4s ease, transform 0.4s ease;
@@ -1055,15 +1054,9 @@
 
       function getCandidatePaths(baseName) {
         return [
+          `${baseName}.jpeg`,
           `./${baseName}.jpeg`,
-          `./${baseName}.jpg`,
-          `./${baseName}.png`,
-          `./${baseName}.webp`,
-          `./${baseName}.JPEG`,
-          `./${baseName}.JPG`,
-          `./imagens/${baseName}.jpeg`,
-          `./imagens/${baseName}.jpg`,
-          `./imagens/${baseName}.png`
+          `${baseName}.jpg`
         ];
       }
 
@@ -1080,11 +1073,11 @@
 
           const img = document.createElement("img");
           img.alt = `Imagem ${code}`;
-          img.className = "msg-assistant-image";
+          img.className = "msg-assistant-image visible";
           img.src = candidates[attemptIndex];
 
           img.onload = () => {
-            requestAnimationFrame(() => img.classList.add("visible"));
+            img.classList.add("visible");
             scrollToBottom();
           };
 
@@ -1096,13 +1089,12 @@
             }
 
             const card = document.createElement("div");
-            card.className = "image-placeholder-card";
+            card.className = "image-placeholder-card visible";
             card.innerHTML = `
               <span class="image-placeholder-badge">[Imagem ${code} — ${meta.baseName}.jpeg]</span>
               <div>${meta.scene}</div>
             `;
             img.replaceWith(card);
-            requestAnimationFrame(() => card.classList.add("visible"));
             scrollToBottom();
           };
 

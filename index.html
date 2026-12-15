@@ -731,19 +731,20 @@
     // 2. Mostrar linha extra "Paciência da Rita" no rodapé das respostas 1 a 30
     const SHOW_RITA_PATIENCE_FOOTER = true;
 
-    // 3. Mapeamento sequencial das imagens (A -> image_1.jpeg até K -> image_11.jpeg)
+    // 3. Mapeamento sequencial das imagens (A -> image_1 até K -> image_11)
+    // Nota: O carregador tenta automaticamente .jpeg, .jpg, .png e .webp na mesma pasta (e na subpasta imagens/)
     const IMAGE_MAP = {
-      A: { src: "image_1.jpeg", scene: "Calendário \"Semana tipo\": fartlek, fartlek, recuperar, correr às 6h, noite de copos, descanso aprovado pela Rita" },
-      B: { src: "image_2.jpeg", scene: "De fato, a sair de um museu em Paris com um quadro famoso debaixo do braço e latas de cerveja nos bolsos" },
-      C: { src: "image_3.jpeg", scene: "Sozinho numa mesa para um, no topo de Paris, com um recibo gigante até ao chão" },
-      D: { src: "image_4.jpeg", scene: "Rato sobre o botão \"Detach all\", com os componentes a fugir de pernas" },
-      E: { src: "image_5.jpeg", scene: "A apresentar slides sobre triatlo ao jantar a um sueco de cadeira de rodas" },
-      F: { src: "image_6.jpeg", scene: "Meta do triatlo, medalha, uma cerveja em cada mão, Rita com mesa e caixa de cerveja, filhos com cartaz \"PAPÁ IRONMAN\"" },
-      G: { src: "image_7.jpeg", scene: "A meio do fato de neopreno, preso, com a Rita e os filhos a puxar as mangas" },
-      H: { src: "image_8.jpeg", scene: "Treino de família no parque: cronómetro e prancheta, miúdos a pedir gelado" },
-      I: { src: "image_9.jpeg", scene: "De saia, a dançar em cima de uma mesa num pub irlandês" },
-      J: { src: "image_10.jpeg", scene: "Maratona só de ténis, dorsal e óculos, com barra de censura" },
-      K: { src: "image_11.jpeg", scene: "Bolo com velas \"40\", cerveja na mão, Rita e os dois filhos a cantar os parabéns, medalha de finisher ao pescoço" }
+      A: { baseName: "image_1", scene: "Calendário \"Semana tipo\": fartlek, fartlek, recuperar, correr às 6h, noite de copos, descanso aprovado pela Rita" },
+      B: { baseName: "image_2", scene: "De fato, a sair de um museu em Paris com um quadro famoso debaixo do braço e latas de cerveja nos bolsos" },
+      C: { baseName: "image_3", scene: "Sozinho numa mesa para um, no topo de Paris, com um recibo gigante até ao chão" },
+      D: { baseName: "image_4", scene: "Rato sobre o botão \"Detach all\", com os componentes a fugir de pernas" },
+      E: { baseName: "image_5", scene: "A apresentar slides sobre triatlo ao jantar a um sueco de cadeira de rodas" },
+      F: { baseName: "image_6", scene: "Meta do triatlo, medalha, uma cerveja em cada mão, Rita com mesa e caixa de cerveja, filhos com cartaz \"PAPÁ IRONMAN\"" },
+      G: { baseName: "image_7", scene: "A meio do fato de neopreno, preso, com a Rita e os filhos a puxar as mangas" },
+      H: { baseName: "image_8", scene: "Treino de família no parque: cronómetro e prancheta, miúdos a pedir gelado" },
+      I: { baseName: "image_9", scene: "De saia, a dançar em cima de uma mesa num pub irlandês" },
+      J: { baseName: "image_10", scene: "Maratona só de ténis, dorsal e óculos, com barra de censura" },
+      K: { baseName: "image_11", scene: "Bolo com velas \"40\", cerveja na mão, Rita e os dois filhos a cantar os parabéns, medalha de finisher ao pescoço" }
     };
 
     // 4. Nome inicial na barra lateral (atualiza para "João Pacheco" após a resposta 1)
@@ -1052,6 +1053,20 @@
         };
       }
 
+      function getCandidatePaths(baseName) {
+        return [
+          `./${baseName}.jpeg`,
+          `./${baseName}.jpg`,
+          `./${baseName}.png`,
+          `./${baseName}.webp`,
+          `./${baseName}.JPEG`,
+          `./${baseName}.JPG`,
+          `./imagens/${baseName}.jpeg`,
+          `./imagens/${baseName}.jpg`,
+          `./imagens/${baseName}.png`
+        ];
+      }
+
       function renderImagesIntoContainer(imageCodes, targetContainer) {
         if (!imageCodes || imageCodes.length === 0) return;
 
@@ -1059,11 +1074,14 @@
         grid.className = "msg-assistant-images";
 
         imageCodes.forEach((code, idx) => {
-          const meta = IMAGE_MAP[code] || { src: `image_${idx + 1}.jpeg`, scene: `Imagem ${code}` };
+          const meta = IMAGE_MAP[code] || { baseName: `image_${idx + 1}`, scene: `Imagem ${code}` };
+          const candidates = getCandidatePaths(meta.baseName);
+          let attemptIndex = 0;
+
           const img = document.createElement("img");
-          img.src = meta.src;
           img.alt = `Imagem ${code}`;
           img.className = "msg-assistant-image";
+          img.src = candidates[attemptIndex];
 
           img.onload = () => {
             requestAnimationFrame(() => img.classList.add("visible"));
@@ -1071,10 +1089,16 @@
           };
 
           img.onerror = () => {
+            attemptIndex++;
+            if (attemptIndex < candidates.length) {
+              img.src = candidates[attemptIndex];
+              return;
+            }
+
             const card = document.createElement("div");
             card.className = "image-placeholder-card";
             card.innerHTML = `
-              <span class="image-placeholder-badge">[Imagem ${code}]</span>
+              <span class="image-placeholder-badge">[Imagem ${code} — ${meta.baseName}.jpeg]</span>
               <div>${meta.scene}</div>
             `;
             img.replaceWith(card);
